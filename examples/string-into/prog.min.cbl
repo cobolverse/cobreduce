@@ -1,0 +1,16 @@
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. COBRAND-00000123-16.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       01 D1 PIC X(8).
+       01 D2 PIC X(15).
+       01 D3 PIC X(3).
+       PROCEDURE DIVISION.
+           MOVE "ACC" TO D3
+           STRING D1 DELIMITED BY SIZE
+               "A" DELIMITED BY SIZE
+               INTO D2
+           STRING D3 DELIMITED BY SIZE
+               "TATUS" DELIMITED BY SIZE
+               INTO D2
+           DISPLAY D2.
