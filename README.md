@@ -12,8 +12,8 @@ about cobol2rust: any interestingness test works.
 Single file, Python 3 standard library only (tested on 3.12 and 3.13).
 
 ```console
-$ cd examples/compute-precision
-$ python ../../cobreduce.py ./test.sh prog.cbl -o prog.min.cbl
+$ cd examples/fixed/compute-precision
+$ python ../../../cobreduce.py ./test.sh prog.cbl -o prog.min.cbl
 cobreduce 0.1.0: prog.cbl (173 lines)  test=./test.sh  jobs=4
   [comments  ] all comments                             ->  172 lines,   7655 bytes
   [paragraphs] paragraph P02-LOGIC                      ->  138 lines,   6275 bytes
@@ -28,7 +28,7 @@ done: 173 -> 11 lines, 7703 -> 328 bytes  (629 test runs, 125.2s)  -> prog.min.c
 | `cobreduce.py` | the reducer |
 | `cobdiff.py` | a ready-made interestingness test: GnuCOBOL vs cobol2rust on one program |
 | `hunt.py` | runs a generator over many seeds, sorts what it finds by symptom, writes a test for each, and reduces them |
-| `examples/` | real cobol2rust bugs, each as generated program, reduced program and test |
+| `examples/` | real cobol2rust bugs, each as generated program, reduced program and test (`examples/fixed/`: ones cobol2rust has since fixed) |
 | `tests/` | unit tests (`python -m unittest discover -s tests`) |
 
 ## Using cobreduce
@@ -131,20 +131,24 @@ The generator is found as `../crustsmith/target/release/crustsmith` or
 
 All found with `hunt.py`, reduced with cobreduce, and kept in `examples/`.
 `python examples/check.py` checks that each one still reproduces (it is
-expected to start failing once cobol2rust fixes the bug).
+expected to start failing once cobol2rust fixes the bug). Fixed ones move to
+`examples/fixed/`, which says which cobol2rust commit fixed each.
 
 | Example | Lines | Bug |
 |---|---|---|
-| `string-into` | 108 → 16 | `STRING ... INTO` rebuilds and space-pads the whole target. COBOL only overwrites the characters it transfers, so GnuCOBOL prints `ACCTATUSA` and the Rust prints `ACCTATUS`. |
-| `compute-precision` | 173 → 11 | `COMPUTE` uses `f64`. The exact product is 1151807607729, f64 gives …728.9998, so the last digit comes out `8` instead of `9`. |
-| `compute-precision-2` | 150 → 11 | Same family: `+795282` instead of `+795283`. |
+| `fixed/string-into` | 108 → 16 | `STRING ... INTO` rebuilds and space-pads the whole target. COBOL only overwrites the characters it transfers, so GnuCOBOL prints `ACCTATUSA` and the Rust prints `ACCTATUS`. Fixed in cobol2rust 9102de4. |
+| `fixed/compute-precision` | 173 → 11 | `COMPUTE` uses `f64`. The exact product is 1151807607729, f64 gives …728.9998, so the last digit comes out `8` instead of `9`. Fixed in cobol2rust 9102de4. |
+| `fixed/compute-precision-2` | 150 → 11 | Same family: `+795282` instead of `+795283`. Fixed in cobol2rust 9102de4. |
 | `divide-intermediate` | 163 → 14 | `D2 / 6 * 6` with `D2 = 1` into `PIC 9V9`: GnuCOBOL truncates the decimal intermediate and prints `0.9`, f64 gives `1.0`. |
-| `reject-redefines` | 149 → 7 | `REDEFINES` is not supported (the most common reject in crustsmith output). |
-| `reject-set-88-true` | 132 → 8 | `SET condition-name TO TRUE` is not supported. |
+| `fixed/reject-redefines` | 149 → 7 | `REDEFINES` is not supported (the most common reject in crustsmith output). Fixed in cobol2rust e12dd94, except for unnamed items (`reject-unnamed-redefines`). |
+| `reject-unnamed-redefines` | 7 → 7 | An unnamed (implicit FILLER) `REDEFINES` item is rejected: `expected '.', found 'PIC'`. Split out of `reject-redefines`. |
+| `fixed/reject-set-88-true` | 132 → 8 | `SET condition-name TO TRUE` is not supported. Fixed in cobol2rust e1a2e3c. |
 
 The two reject examples came out of the reducer with unnamed (implicit
-FILLER) items; putting a name back gives the same error, so the bug is the
-feature itself, not the missing name.
+FILLER) items. At the time, putting a name back gave the same error, so the
+bug was the feature itself. Now that cobol2rust has REDEFINES and level 88,
+the unnamed `REDEFINES` item still fails, and that is
+`reject-unnamed-redefines`.
 
 A crustsmith run over seeds 1-300 (`--no-files`) gave 18 distinct reject
 symptoms, each reduced to 7-16 lines. Most are level-88 condition names used
