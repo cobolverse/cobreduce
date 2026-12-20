@@ -39,7 +39,7 @@ jobs:
         continue-on-error: true
         uses: actions/checkout@v4
         with:
-          repository: iladin/cobol2rust
+          repository: cobolverse/cobol2rust
           path: cobol2rust
       - name: Check every example still reproduces
         if: steps.c2r.outcome == 'success'

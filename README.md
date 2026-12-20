@@ -170,6 +170,6 @@ Two smaller findings:
 - Reductions take a few minutes for a 150-line program at 4 jobs; the time
   is almost all cobc and rustc.
 
-[crustsmith]: https://github.com/iladin/crustsmith
-[cobsmith]: https://github.com/iladin/cobsmith
-[cobol2rust]: https://github.com/iladin/cobol2rust
+[crustsmith]: https://github.com/cobolverse/crustsmith
+[cobsmith]: https://github.com/cobolverse/cobsmith
+[cobol2rust]: https://github.com/cobolverse/cobol2rust
