@@ -3,3 +3,4 @@ __pycache__/
 found/
 *.orig
 examples/*/log.txt
+examples/fixed/*/log.txt
