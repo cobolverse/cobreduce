@@ -4,3 +4,5 @@ found/
 *.orig
 examples/*/log.txt
 examples/fixed/*/log.txt
+_site/
+node_modules/
