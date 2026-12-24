@@ -7,42 +7,32 @@ on:
 
 jobs:
   unit:
-    name: unit tests (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-    runs-on: ${{ matrix.os }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Unit tests (GnuCOBOL tests skip themselves here)
-        run: python -m unittest discover -s tests -v
+    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@main
+    with:
+      name: unit tests (${{ matrix.os }})
+      runs-on: ${{ matrix.os }}
+      python: "3.12"
+      # GnuCOBOL tests skip themselves here
+      run: python -m unittest discover -s tests -v
 
   gnucobol:
-    name: with GnuCOBOL and cobol2rust
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Install GnuCOBOL
-        run: sudo apt-get update && sudo apt-get install -y gnucobol
-      - name: Unit tests, including render/tidy round trip under cobc
-        run: python -m unittest discover -s tests -v
-      - name: Fetch cobol2rust
-        id: c2r
-        continue-on-error: true
-        uses: actions/checkout@v4
-        with:
-          repository: cobolverse/cobol2rust
-          path: cobol2rust
-      - name: Check every example still reproduces
-        if: steps.c2r.outcome == 'success'
-        env:
-          COBOL2RUST: ${{ github.workspace }}/cobol2rust/cobol2rust.py
-        run: python examples/check.py
+    uses: cobolverse/.github/.github/workflows/cobol-ci.yml@main
+    with:
+      name: with GnuCOBOL and cobol2rust
+      gnucobol: true
+      python: "3.12"
+      rust: stable
+      run: |
+        echo "::group::Unit tests, including render/tidy round trip under cobc"
+        python -m unittest discover -s tests -v
+        echo "::endgroup::"
+        # examples need cobol2rust; skip them (as before) if it can't be fetched
+        if git clone -q --depth 1 https://github.com/cobolverse/cobol2rust cobol2rust; then
+          COBOL2RUST="$PWD/cobol2rust/cobol2rust.py" python examples/check.py
+        else
+          echo "::notice::cobol2rust could not be fetched, so the examples were not checked"
+        fi
