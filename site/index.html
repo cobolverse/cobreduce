@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cobreduce: a test-case reducer for COBOL</title>
+<meta name="description" content="Give it a COBOL program that shows a bug and a script that recognises the bug. It gives back the smallest program it can find that still shows it.">
+<meta property="og:title" content="cobreduce: a test-case reducer for COBOL">
+<meta property="og:description" content="Watch 163 lines of random COBOL become the 14 that matter.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='%23f0451f'/><path d='M4 4h24L16 14zM4 28h24L16 18z' fill='white'/></svg>">
+<link rel="stylesheet" href="kit.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<a class="skip" href="#press">Skip to the reduction</a>
+<header class="wrap top">
+  <a class="name" href="./">cobreduce</a>
+  <a class="opt" href="#passes">Passes</a>
+  <a class="opt" href="#use">Use it</a>
+  <a href="https://github.com/cobolverse/cobreduce">GitHub</a>
+</header>
+<main>
+<div class="wrap hero">
+  <h1><span id="from">163</span> lines of COBOL. The bug needs <span id="to">14</span>.</h1>
+  <p class="lead">cobreduce takes a program that shows a bug and a script that recognises the bug. It keeps cutting for as long as the script says yes.</p>
+</div>
+<div class="press" id="press">
+  <div class="wrap">
+    <div class="gauge"><b id="lines"></b><span>lines</span><p id="what" role="status"></p></div>
+    <div class="frame"><pre id="src" tabindex="0" aria-label="The program at this point"></pre></div>
+    <div class="ctl"><button class="btn go" id="play">Reduce it</button><input type="range" id="at" min="0" value="0" aria-label="Step of the reduction"></div>
+    <p class="note" id="note"></p>
+  </div>
+</div>
+<section>
+  <div class="wrap cols">
+    <div><h2>Two compilers disagreed</h2>
+      <p>The program is random, from <a href="https://cobolverse.github.io/cobsmith/">cobsmith</a>. GnuCOBOL and <a href="https://cobolverse.github.io/cobol2rust/">cobol2rust</a> print different numbers for it, and nobody wants to look for the reason in 163 lines.</p>
+      <p>In 14 lines the reason is on the last one. GnuCOBOL cuts <code>1 / 6</code> off after so many digits and never quite gets back to 1. cobol2rust uses floating point, and does.</p></div>
+    <table class="out"><tr><th></th><th>GnuCOBOL</th><th>cobol2rust</th></tr><tr id="before"><th>Before</th></tr><tr id="after"><th>After</th></tr></table>
+  </div>
+</section>
+<section id="passes" class="dark">
+  <div class="wrap">
+    <h2>It knows where COBOL comes apart</h2>
+    <p>Cutting lines at random mostly makes programs that don't compile. These passes cut along the grammar, one after another, until a whole round finds nothing.</p>
+    <div class="scroll"><table id="table"></table></div>
+  </div>
+</section>
+<section id="use">
+  <div class="wrap cols">
+    <div><h2>Use it</h2>
+      <p>The test is any script. It runs in an empty directory with the candidate program in it, and exits with 0 if the bug is still there.</p>
+      <p>For bugs between GnuCOBOL and cobol2rust there is a ready-made test, <code>cobdiff.py</code>, and <code>hunt.py</code> generates programs until it finds some.</p>
+      <p>It needs Python and nothing else. Free-format source only gets the <code>lines</code> pass, and copybooks aren't expanded.</p></div>
+    <div class="pane"><pre>$ cat test.sh
+#!/bin/sh
+cobc -x prog.cbl || exit 1
+./prog | grep -q "0.9"
+
+$ git clone https://github.com/cobolverse/cobreduce
+$ python3 cobreduce/cobreduce.py ./test.sh prog.cbl \
+    -o prog.min.cbl</pre></div>
+  </div>
+</section>
+</main>
+<footer class="end"><div class="wrap">
+  <p>Part of <a href="https://cobolverse.github.io/">cobolverse</a>. The idea comes from <a href="https://github.com/csmith-project/creduce">C-Reduce</a>. <span class="dim">Built from <a data-commit></a>.</span></p>
+</div></footer>
+<script type="module" src="app.js"></script>
+</body>
+</html>

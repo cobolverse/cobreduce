@@ -1,0 +1,37 @@
+@font-face { font-family: "Big Shoulders"; src: url(fonts/big-shoulders-display-800.woff2) format("woff2"); font-weight: 800; font-display: swap; }
+@font-face { font-family: Archivo; src: url(fonts/archivo-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: Archivo; src: url(fonts/archivo-700.woff2) format("woff2"); font-weight: 700; font-display: swap; }
+:root {
+  color-scheme: light;
+  --bg: #fff; --fg: #17120f; --dim: #6a5f59; --tint: #f3e7e1; --card: #fff; --line: #d9c9c1; --accent: #c92f0c; --on-accent: #fff;
+  --code-bg: #17120f; --code-fg: #fdf3ee; --kw: #fff; --str: #ffb59f; --num: #ffd76e; --com: #a08f87; --mark: #f0451f;
+  --display: "Big Shoulders", Impact, sans-serif; --body: Archivo, system-ui, sans-serif;
+}
+h1, h2 { font-weight: 800; text-transform: uppercase; line-height: .95; }
+h2 { font-size: clamp(2.2rem, 5vw, 3.6rem); }
+.top .name { font-weight: 800; font-size: 1.5rem; }
+.hero { padding-block: 1rem 2.5rem; }
+.hero h1 { font-size: clamp(3.4rem, 11vw, 9rem); line-height: .86; max-width: 12ch; }
+.press { background: #f0451f; color: #17120f; padding-block: 2rem; }
+.gauge { display: grid; grid-template-columns: auto auto 1fr; align-items: baseline; gap: .2rem .6rem; }
+.gauge b { font: 800 clamp(4rem, 9vw, 7rem)/.85 var(--display); font-variant-numeric: tabular-nums; min-width: 1.45em; }
+.gauge span { font: 800 1.8rem var(--display); text-transform: uppercase; }
+.gauge p { margin: 0; justify-self: end; text-align: right; font: .95rem/1.4 var(--mono); min-height: 2.8em; }
+/* The frame never changes size, so the type grows as the program shrinks. */
+.frame { background: var(--code-bg); color: var(--code-fg); height: min(74vh, 44rem); margin-block: 1rem; display: grid; align-items: center; overflow: hidden; padding: 1rem; }
+.frame pre { margin: 0; line-height: 1.32; white-space: pre; width: max-content; margin-inline: auto; }
+.frame .ln { min-height: 0; }
+.frame .going { background: #f0451f; }
+.frame .going * { color: #fff; }
+.ctl { display: flex; gap: 1.5rem; align-items: center; }
+.ctl input { accent-color: #17120f; }
+.press .btn { background: #17120f; border-color: #17120f; font: 800 1.5rem var(--display); text-transform: uppercase; white-space: nowrap; min-width: 9rem; }
+.press :focus-visible { outline-color: #17120f; }
+.note { font-size: .95rem; max-width: none; } .note a { color: inherit; }
+.out { align-self: center; } .out td { font: 700 clamp(1rem, 1.9vw, 1.45rem) var(--mono); overflow-wrap: anywhere; }
+.dark { background: #17120f; color: #fdf3ee; --line: #4a3f39; --link: #ff8f70; }
+#table { margin-top: 1.5rem; } #table td:first-child { font-family: var(--mono); font-weight: 700; padding-right: 1.5rem; } #table td:last-child { text-align: right; }
+#table th:last-child { text-align: right; }
+@media (max-width: 560px) {
+  .frame { height: 30rem; padding: .5rem; } .gauge { grid-template-columns: auto 1fr; } .gauge p { grid-column: 1 / -1; justify-self: start; text-align: left; min-height: 4.2em; }
+}

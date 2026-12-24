@@ -1,5 +1,7 @@
 # cobreduce
 
+**[cobolverse.github.io/cobreduce](https://cobolverse.github.io/cobreduce/)**: watch 163 lines become 14.
+
 A test-case reducer for COBOL, in the spirit of
 [C-Reduce](https://github.com/csmith-project/creduce). Give it a program that
 shows a bug and a script that says "yes, this still shows the bug", and it
